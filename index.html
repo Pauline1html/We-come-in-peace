@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+  <div class="quiz">
+    <head>
+      <meta charset="UTF-8" />
+      <title>Humans are nice</title>
+
+      <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet" />
+
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        />
+
+      <style>
+        :root {
+          --main-red: rgb(200, 0, 0);
+          --bg-yellow-orange: #ffc94d;
+          --quiz-gradient-start: #ff9900;
+          --quiz-gradient-end: #7fd321;
+          --button-bg: #ffffff;
+          --button-text: #333333;
+          --correct-green: #0c8a24;
+        }
+
+        * {
+          box-sizing: border-box;
+          }
+
+        body {
+          margin: 0;
+          font-family: Arial, Helvetica, sans-serif;
+          background-color: var(--bg-yellow-orange);
+        }
+
+        .page-container {
+          max-width: 1000px;
+          margin: 0 auto;
+          padding: 40px 20px 60px;
+        }
+
+        .heading {
+          width: 100%;
+          padding-bottom: 20px;
+          margin-bottom: 30px;
+          background-color: red;
+        }
+        .main-heading {
+          font-family: "Luckiest Guy", system-ui, sans-serif;
+          font-size: 60px;
+          margin: 0 0 20px;
+          color: var(--bg-yellow-orange);
+          letter-spacing: 1px;
+        }
+
+        h1 {
+          font-family: "Luckiest Guy", system-ui, sans-serif;
+          font-size: 3rem;
+          margin: 0 0 10px;
+          color: var(--main-red);
+          letter-spacing: 1px;
+        }
+
+        .subheading {
+          font-style: italic;
+          font-size: 1.4rem;
+          color: var(--bg-yellow-orange);
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-left: 20px;
+        }
+
+        .subheading i {
+          font-size: 1.1rem;
+        }
+
+        .quiz-section {
+          margin-top: 30px;
+          padding: 20px;
+          border-radius: 10px;
+          background: linear-gradient(to right, var(--quiz-gradient-start), var(--quiz-gradient-end));
+          border-bottom: 4px solid var(--main-red);
+          color: #111111;
+        }
+
+        .quiz-header {
+          font-size: 1.3rem;
+          font-weight: bold;
+          margin-bottom: 15px;
+        }
+
+        .quiz-layout {
+          display: flex;
+          align-items: flex-start;
+          gap: 20px;
+        }
+
+        .quiz-left {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+
+        .quiz-right {
+          width: 300px; /* fixed width as requested */
+          background-color: rgba(255, 255, 255, 0.85);
+          border-radius: 8px;
+          padding: 12px 14px;
+          font-size: 0.95rem;
+          line-height: 1.4;
+          color: #222222;
+          display: none; /* hidden until explanation appears */
+        }
+
+        .question-text {
+          font-size: 1.1rem;
+          margin-bottom: 12px;
+          font-weight: bold;
+        }
+
+        .answers {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          margin-bottom: 15px;
+        }
+
+        .answer-option {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          cursor: pointer;
+        }
+
+        .answer-option input[type="radio"] {
+          cursor: pointer;
+        }
+
+        .answer-option label {
+          cursor: pointer;
+          transition: color 0.2s ease;
+        }
+
+        .answer-option.correct label {
+        }
+
+        .buttons-row {
+          display: flex;
+          justify-content: flex-start;
+          gap: 12px;
+          margin-top: 5px;
+        }
+
+        .btn {
+          border: none;
+          border-radius: 999px;
+          padding: 8px 20px;
+          font-size: 0.95rem;
+          font-weight: 600;
+          cursor: pointer;
+          background-color: var(--button-bg);
+          color: var(--button-text);
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+
+        .btn:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+          background-color: #f3f3f3;
+        }
+
+        .btn:active {
+          transform: translateY(0);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-text {
+          margin-top: 10px;
+          font-size: 0.95rem;
+          font-style: italic;
+        }
+
+        .done-message {
+          margin-top: 15px;
+          font-size: 1.1rem;
+          font-weight: bold;
+          color: var(--main-red);
+          display: none;
+        }
+      </style>
+    </head>
+
+    <body>
+      <div class="page-container">
+        <div class="heading">
+          <h1 class="main-heading">Humans are nice</h1>
+          <div class="subheading">
+            <span>here is why</span>
+            <i class="fa-solid fa-arrow-down"></i>
+          </div>
+        </div>
+
+        <section class="quiz-section">
+          <div class="quiz-header">Quick quiz about humans</div>
+
+          <div class="quiz-layout">
+            <div class="quiz-left">
+              <div id="question-container">
+                <div class="question-text" id="question-text">
+                </div>
+                <div class="answers" id="answers-container">
+                </div>
+              </div>
+
+              <div class="buttons-row">
+                <button id="answer-btn" class="btn">Answer</button>
+                <button id="next-btn" class="btn">Next question</button>
+              </div>
+
+              <div class="status-text" id="status-text"></div>
+              <div class="done-message" id="done-message">ur done</div>
+            </div>
+
+            <div class="quiz-right" id="explanation-box">
+              <strong>Explanation:</strong>
+              <div id="explanation-text"></div>
+            </div>
+          </div>
+        </section>
+
+      <script>
+        const quizData = [
+          {
+            question: "How many bones does the human body have?",
+            answers: [
+              "about 200",
+              "about 300",
+              "about 400"
+            ],
+            correctIndex: 0,
+            explanation: "The human body has 206 bones, which maintain the structure of our body. Fun fact: Aliens don`t have any bones!"
+          },
+          {
+            question: "How long have modern humans (homo sapiens) existed?",
+            answers: [
+              "about 200.000 years",
+              "about 300.000 years",
+              "about 400.000 years"
+            ],
+            correctIndex: 1,
+            explanation: "Modern humans (homo sapiens) have existed for 300.000 years. And even before that, there were ancestors of the modern human. Aliens on the other hand have only existed for about 10.000 years."
+          },
+          {
+            question: "How long have humans had cats?",
+            answers: [
+              "for about 12.000 years",
+              "for 10 months",
+              "humans don`t interact with cats"
+            ],
+            correctIndex: 0,
+            explanation: "Humans have had cats for about 12.000 years. We love animals, especially such amazing ones. Cats depend on us. Could you really ruin so many cats` lives?"
+          },
+          {
+            question: "Who created the first IPhone?",
+            answers: [
+              "An alien",
+              "A cat",
+              "Steve Jobs"
+            ],
+            correctIndex: 2,
+            explanation: "Steve Jobs created the first Iphone. He, a human, is responsible for a great technology."
+          },
+          {
+            question: "Who was the first human on the moon?",
+            answers: [
+              "Neil Armstrong",
+              "Steve Jobs",
+              "Louis Armstrong"
+            ],
+            correctIndex: 0,
+            explanation: "Neil Armstrong was the first man on the moon, but even before this, we created technology to go to space. Aren`t we amazing?"
+          },
+          {
+            question: "When did humans first use jokes (that we know of)?",
+            answers: [
+              "we never joke",
+              "4000 years ago",
+              "20 seconds ago"
+            ],
+            correctIndex: 1,
+            explanation: "We are so funny"
+          },
+          {
+            question: "How long did the shortest war last?",
+            answers: [
+              "38 minutes",
+              "1 month",
+              "1 year"
+            ],
+            correctIndex: 0,
+            explanation: "The shortest war (38 minutes) was between Great Britain and Zanzibar. We end arguments quickly!"
+          },
+          {
+            question: "What animal helped the U.S. military during World War II?",
+            answers: [
+              "Donkeys. They stole the munition from the Germans.",
+              "Cats. They supported wounded soldiers emotionally",
+              "Pigeons. They guided missiles"
+            ],
+            correctIndex: 2,
+            explanation: "Pigeons are amazing indeed. And they depend on humans as well. Would you really make the life of all pigeons miserable?"
+          }
+        ]; 
+
+        let currentQuestionIndex = -1;
+        let questionShown = false;
+
+        const questionTextEl = document.getElementById("question-text");
+        const answersContainerEl = document.getElementById("answers-container");
+        const explanationBoxEl = document.getElementById("explanation-box");
+        const explanationTextEl = document.getElementById("explanation-text");
+        const statusTextEl = document.getElementById("status-text");
+        const doneMessageEl = document.getElementById("done-message");
+
+        const answerBtn = document.getElementById("answer-btn");
+        const nextBtn = document.getElementById("next-btn");
+
+        function clearAnswersStyling() {
+          const labels = answersContainerEl.querySelectorAll("label");
+          labels.forEach(label => {
+            label.style.color = "";
+          });
+        }
+
+        function renderQuestion(index) {
+          const data = quizData[index];
+          questionTextEl.textContent = data.question;
+          answersContainerEl.innerHTML = "";
+          explanationBoxEl.style.display = "none";
+          explanationTextEl.textContent = "";
+          statusTextEl.textContent = "";
+          clearAnswersStyling();
+
+          data.answers.forEach((answer, i) => {
+            const id = `q${index}_a${i}`;
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "answer-option";
+            if (i === data.correctIndex) {
+             wrapper.classList.add("correct");
+            }
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "answer";
+            input.value = i;
+            input.id = id;
+
+            const label = document.createElement("label");
+            label.setAttribute("for", id);
+            label.textContent = answer;
+
+            wrapper.appendChild(input);
+            wrapper.appendChild(label);
+            answersContainerEl.appendChild(wrapper);
+          });
+
+          questionShown = true;
+        }
+
+        function revealAnswer() {
+          if (!questionShown) {
+            statusTextEl.textContent = "Click \"Next question\" to start the quiz.";
+            return;
+          }
+
+          const selected = answersContainerEl.querySelector('input[name="answer"]:checked');
+          if (!selected) {
+            statusTextEl.textContent = "Please select an answer first.";
+            return;
+          }
+
+          const data = quizData[currentQuestionIndex];
+          const selectedIndex = parseInt(selected.value, 10);
+
+          const correctOption = answersContainerEl.querySelector(".answer-option.correct label");
+          if (correctOption) {
+            correctOption.style.color = "var(--correct-green)";
+          }
+
+          if (selectedIndex === data.correctIndex) {
+            statusTextEl.textContent = "Nice! That`s the correct answer.";
+          } else {
+            statusTextEl.textContent = "Not quite. The correct answer is highlighted in green.";
+          }
+
+          explanationTextEl.textContent = data.explanation;
+          explanationBoxEl.style.display = "block";
+        }
+
+        function showNextQuestion() {
+          explanationBoxEl.style.display = "none";
+          explanationTextEl.textContent = "";
+          statusTextEl.textContent = "";
+          clearAnswersStyling();
+          doneMessageEl.style.display = "none";
+
+          if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion(currentQuestionIndex);
+          } else {
+      
+            questionTextEl.textContent = "";
+            answersContainerEl.innerHTML = "";
+            questionShown = false;
+            doneMessageEl.style.display = "block";
+          }
+        }
+
+        answerBtn.addEventListener("click", revealAnswer);
+        nextBtn.addEventListener("click", showNextQuestion);
+      </script>
+    </body>
+  </div>
+
+  <div class="amazing_humans">
+    <head>
+      <style>
+        body {
+          text-align: center;
+        }
+
+        h1 {
+          color: red;
+          text-decoration: underline;
+        }
+
+        .container {
+          display: inline-block;
+          margin-top: 20px;
+        }
+
+        .card {
+          width: 325px;
+          height: 500px;
+          background-color: orange;
+          display: inline-block;
+          vertical-align: top;
+          margin: 12px;
+          padding: 10px;
+          box-sizing: border-box;
+        }
+
+        .photo-box {
+          width: 100%;
+          padding-top: 5%; /* makes it a square */
+          box-sizing: border-box;
+        }
+
+        .text {
+          margin-top: 10px;
+          font-size: 14px;
+        }
+
+      </style>
+    </head>
+
+    <body>
+
+      <h1>Amazing humans</h1>
+
+      <div class="container">
+
+        <div class="card">
+          <img src="https://4.bp.blogspot.com/-XX1s8kCntRA/V9h9MRC1tII/AAAAAAAALDI/S86wtYPUjqYKVQoHYrGEvo0bpJ394-WRwCLcB/s1600/einstein_sticks_his_tongue_1951.jpg" class="photo-box">
+          <div class="text">Albert Einstein revolutionized modern physics with his theories of relativity and the mass-energy equivalence formula E=mc².</div>
+        </div>
+
+        <div class="card">
+          <img src="https://www.babelio.com/users/AVT_Jane-Austen_6079.jpg" class="photo-box">
+          <div class="text">Jane Austen produced timeless novels such as Pride and Prejudice that masterfully critiqued and captured the social structures of her time.</div>
+        </div>
+
+        <div class="card">
+          <img src="https://tse1.mm.bing.net/th/id/OIP.zTThzuQeug64MJLPXF5QxwHaI9?rs=1&pid=ImgDetMain&o=7&rm=3" class="photo-box">
+          <div class="text">Vincent van Gogh left a lasting impact on art by creating profoundly expressive and emotive paintings that influenced modern expressionism.</div>
+        </div>
+
+        <div class="card">
+          <img src="https://o.quizlet.com/cUO5.1oTzsNqWmElUSHXvQ_b.png" class="photo-box">
+          <div class="text">Anne Frank courageously documented her life in hiding during the Holocaust through The Diary of a Young Girl.</div>
+        </div>
+
+        <div class="card">
+          <img src="https://th.bing.com/th/id/R.6713229d6cb42b5f643eb6279145c3a6?rik=%2fqsvOsah%2fXqYYQ&riu=http%3a%2f%2f2.bp.blogspot.com%2f-H-DZ3FCUTkQ%2fUPF_9UdtnkI%2fAAAAAAAAAKA%2fEsbpFD7Cbqc%2fs1600%2fMichael_Jackson.jpg&ehk=H7smzGBB5Q8FvgWjXhabu1hokU6Xi%2fd7wMZSSl5vk1Q%3d&risl=&pid=ImgRaw&r=0" class="photo-box">
+          <div class="text">Michael Jackson transformed global music and pop culture through his innovative albums and iconic dance moves.</div>
+        </div>
+
+        <div class="card">
+          <img src="https://tse4.mm.bing.net/th/id/OIP.Gp1JQ48ZV2k-sPJ79RcmnQAAAA?rs=1&pid=ImgDetMain&o=7&rm=3" class="photo-box">
+          <div class="text">Madonna redefined popular music and culture with her fearless reinvention and influence as the "Queen of Pop".</div>
+        </div>
+
+        <div class="card">
+          <img src="https://cdn.britannica.com/59/222659-050-F3ACF7E7/Steve-Jobs-2010.jpg" class="photo-box">
+          <div class="text">Steve Jobs co-founded Apple Inc. and pioneered revolutionary products like the iPhone.</div>
+        </div>
+
+      </div>
+    </body>
+  </div>
+
+  <div class="disappearing">
+    <head>
+      <style>
+        body {
+          text-align: center;
+        }
+
+        h1 {
+          color: red;
+          text-decoration: underline;
+        }
+
+        table {
+          width: 100%;
+          margin-top: 20px;
+          margin-left: 370px;
+          margin-right:370px;
+          border-collapse: collapse;
+        }
+
+        td {
+          width: 50%;
+          vertical-align: top;
+          text-align: left;
+          padding: 10px;
+        }
+
+        ul {
+          margin: 0;
+          padding-left: 20px;
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <h1>Things that would disappear</h1>
+
+      <table>
+        <tr>
+          <td><ul><li>Cats. They can´t survive without us.</li></ul></td>
+          <td><ul><li>Technology. Aliens don´t know how to use or repair it.</li></ul></td>
+        </tr>
+        <tr>
+          <td><ul><li>A very long history.</li></ul></td>
+          <td><ul><li>Wisdom and knowledge in various fields.</li></ul></td>
+        </tr>
+        <tr>
+          <td><ul><li>Memes. A very important aspect of life.</li></ul></td>
+          <td><ul><li>Music, because Aliens aren´t creative.</li></ul></td>
+        </tr>
+        <tr>
+          <td><ul><li>Different languages and cultures.</li></ul></td>
+          <td><ul><li>Literature and art.</li></ul></td>
+        </tr>
+      </table>
+
+    </body>
+  </div>
+
+  <div>
+    <head>
+      <meta charset="UTF-8">
+      <title>Custom Table Page</title>
+
+      <style>
+         body {
+          margin: 0;
+          padding: 0;
+          font-family: Arial, sans-serif;
+        }
+
+        h1 {
+          color: red;
+          text-align: center;
+          text-decoration: underline;
+          margin-top: 40px;
+        }
+
+        .table-container {
+          margin: 50px;
+          display: flex;
+          justify-content: center;
+        }
+
+        table {
+          width: 100%;
+          max-width: 900px;
+          border-collapse: collapse;
+          text-align: center;
+        }
+
+        th {
+          font-size: 20px;
+          padding: 10px;
+          text-decoration: underline;
+        }
+
+        td {
+          padding: 15px;
+          font-style: italic;
+        }
+
+        .left {
+          text-align: left;
+        }
+
+        .right {
+          text-align: right;
+        }
+      </style>
+    </head>
+
+    <body>
+
+      <h1>Human´s opinions</h1>
+
+      <div class="table-container">
+        <table>
+          <tr>
+            <th>Who has to stay?</th>
+            <th>What is your favourite thing about humans?</th>
+          </tr>
+
+          <tr>
+            <td class="left">"Cats - they´re adorable."</td>
+            <td class="left">"They are entitled to do whatever they want"</td>
+          </tr>
+
+          <tr>
+            <td class="right">"Ryan Reynolds because he is amazing."</td>
+            <td class="right">"They make cool inventions like air conditioners."</td>
+          </tr>
+
+          <tr>
+            <td class="left">"My family and my friends, because they are important to me."</td>
+            <td class="left">"They´re pretty funny."</td>
+          </tr>
+
+          <tr>
+            <td class="right">"Scientists. They are our best chance to beat the aliens."</td>
+            <td class="right">"Cuisines."</td>
+          </tr>
+
+          <tr>
+            <td class="left">"I don´t know."</td>
+            <td class="left">"They made clash."</td>
+          </tr>
+
+        </table>
+      </div>
+    </body>
+  </div>
+  
+</html>
